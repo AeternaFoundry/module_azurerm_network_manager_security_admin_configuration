@@ -5,5 +5,15 @@ resource "azurerm_network_manager_security_admin_configuration" "network_manager
   network_manager_id                            = each.value.network_manager_id
   apply_on_network_intent_policy_based_services = each.value.apply_on_network_intent_policy_based_services
   description                                   = each.value.description
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
