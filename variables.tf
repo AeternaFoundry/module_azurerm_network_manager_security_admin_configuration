@@ -37,10 +37,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_manager_security_admin_configurations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_manager_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_security_admin_configurations : (
         v.apply_on_network_intent_policy_based_services == null || (alltrue([for x in v.apply_on_network_intent_policy_based_services : contains(["All", "AllowRulesOnly", "None"], x)]))
       )
     ])
-    error_message = "must be one of: All, AllowRulesOnly, None"
+    error_message = "must be one of: \"All\", \"AllowRulesOnly\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -50,6 +58,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
